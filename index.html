@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mis Tareas</title>
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mis Tareas">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-muted: #eef2f6;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-hover: #1d4ed8;
+      --amber: #b45309;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --border: #e2e8f0;
+      --dashed: #cbd5e1;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* ========== PANTALLA LISTA & CESTO ========== */
+    .app-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 88px;
+    }
+
+    .list-header {
+      margin-bottom: 18px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .header-top-row h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .header-icon-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .trash-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+    }
+
+    .trash-badge.visible {
+      display: inline-flex;
+    }
+
+    .stats {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .task-form {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      padding: 10px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .task-form input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .task-form input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .task-form button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s;
+    }
+
+    .task-form button:hover {
+      background: var(--primary-hover);
+    }
+
+    .selection-toolbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+
+    .selection-toolbar.visible {
+      display: flex;
+    }
+
+    .selection-toolbar span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s, box-shadow 0.15s, opacity 0.2s;
+    }
+
+    .task-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18), var(--shadow);
+    }
+
+    .task-card.completed {
+      background: #f8fafc;
+      opacity: 0.86;
+    }
+
+    .task-card.completed .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .task-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .status-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    .task-card.completed .status-label {
+      color: var(--success);
+    }
+
+    .task-text {
+      font-size: 1rem;
+      font-weight: 500;
+      word-break: break-word;
+      margin-bottom: 4px;
+    }
+
+    .task-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .reorder-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-arrow {
+      width: 32px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-arrow:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-arrow:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .edit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .edit-input {
+      width: 100%;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.98rem;
+      color: var(--text);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 72px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-select {
+      background: #f1f5f9;
+    }
+
+    .task-card.selected .btn-select {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-complete:hover,
+    .task-card.completed .btn-complete {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .btn-delete:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    .empty-state {
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--dashed);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      color: var(--muted);
+    }
+
+    /* ========== PANTALLA GRID 3x4 SIN SCROLL ========== */
+    #gridScreen.active {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .grid-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .grid-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .grid-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .grid-icon-box svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .grid-title-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-title-text span {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .grid-board {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .grid-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .grid-cell:active {
+      transform: scale(0.98);
+    }
+
+    .grid-cell.completed {
+      background: #f8fafc;
+      border-color: #bbf7d0;
+    }
+
+    .grid-cell-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+      margin-bottom: 6px;
+    }
+
+    .grid-num-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .grid-status {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--amber);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grid-cell.completed .grid-status {
+      color: var(--success);
+    }
+
+    .grid-cell-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .grid-task-text {
+      font-size: clamp(0.76rem, 2.8vw, 0.95rem);
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.28;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      overflow: hidden;
+    }
+
+    .grid-cell.completed .grid-task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .grid-cell-empty {
+      background: var(--surface-muted);
+      border: 2px dashed var(--dashed);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    /* ========== PANTALLA CESTO DE BASURA ========== */
+    .trash-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .trash-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .btn-danger-outline {
+      border: 1px solid #fecaca;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-outline:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ========== TOAST & MODAL ========== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(120%);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      transition: transform 0.22s ease;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      font-size: 0.9rem;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast button {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 480px) {
+      .task-form {
+        flex-direction: column;
+      }
+      .task-form button {
+        width: 100%;
+      }
+      .grid-board {
+        gap: 8px;
+        padding: 10px;
+      }
+      .grid-cell {
+        padding: 8px;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: LISTA -->
+  <main id="listScreen" class="screen active">
+    <div class="app-container">
+      <header class="list-header">
+        <div class="header-top-row">
+          <h1>Mis Tareas</h1>
+          <div class="header-icon-actions">
+            <button type="button" class="icon-btn" id="openGridBtn" title="Vista Grid 3×4" aria-label="Vista Grid 3 por 4">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="openTrashBtn" title="Cesto de basura" aria-label="Abrir cesto de basura">
+              <svg viewBox="0 0 24 24">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+              <span class="trash-badge" id="trashBadge">0</span>
+            </button>
+          </div>
+        </div>
+        <p class="stats" id="stats">0 pendientes · 0 completadas</p>
+      </header>
+
+      <form class="task-form" id="taskForm">
+        <input type="text" id="taskInput" placeholder="Escribe una nueva tarea..." autocomplete="off" required>
+        <button type="submit">Agregar</button>
+      </form>
+
+      <div class="selection-toolbar" id="selectionToolbar">
+        <span id="selectedCountText">0 seleccionadas</span>
+        <div class="toolbar-actions">
+          <button type="button" class="btn" id="moveSelectedUpBtn">▲ Subir</button>
+          <button type="button" class="btn" id="moveSelectedDownBtn">▼ Bajar</button>
+          <button type="button" class="btn" id="clearSelectionBtn">Limpiar</button>
+        </div>
+      </div>
+
+      <section class="task-list" id="taskList" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <!-- PANTALLA 2: GRID 3x4 SIN SCROLL -->
+  <section id="gridScreen" class="screen" aria-label="Vista Grid de 12 tareas">
+    <header class="grid-topbar">
+      <div class="grid-title-group">
+        <div class="grid-icon-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div class="grid-title-text">Vista Grid <span>(Primeras 12)</span></div>
+      </div>
+      <button type="button" class="btn-dark" id="backFromGridBtn">← Volver a la lista</button>
+    </header>
+    <div class="grid-board" id="gridBoard"></div>
+  </section>
+
+  <!-- PANTALLA 3: CESTO DE BASURA -->
+  <section id="trashScreen" class="screen" aria-label="Cesto de basura">
+    <div class="app-container">
+      <div class="trash-topbar">
+        <button type="button" class="btn-dark" id="backFromTrashBtn">← Volver a la lista</button>
+        <button type="button" class="btn-danger-outline" id="emptyTrashBtn">Vaciar cesto</button>
+      </div>
+      <h1 style="font-size: 1.5rem; margin-bottom: 4px;">Cesto de basura</h1>
+      <p class="trash-subtitle">Las tareas eliminadas se conservan aquí durante 24 horas antes de borrarse automáticamente.</p>
+      <section class="task-list" id="trashList" aria-live="polite"></section>
+    </div>
+  </section>
+
+  <!-- TOAST DESHACER -->
+  <div class="toast" id="undoToast" role="status" aria-live="polite">
+    <span>Tarea enviada al cesto</span>
+    <button type="button" id="undoDeleteBtn">Deshacer</button>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN VACIAR CESTO -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle">¿Vaciar cesto de basura?</h2>
+      <p>Se borrarán definitivamente todas las tareas del cesto y no podrás recuperarlas.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelEmptyBtn">Cancelar</button>
+        <button type="button" class="btn btn-delete" id="confirmEmptyBtn" style="border-color: var(--danger); color: var(--danger); background: var(--danger-soft);">Vaciar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "mis_tareas_app_v1";
+      const TRASH_KEY = "mis_tareas_trash_v1";
+      const TRASH_TTL_MS = 24 * 60 * 60 * 1000;
+
+      const listScreen = document.getElementById("listScreen");
+      const gridScreen = document.getElementById("gridScreen");
+      const trashScreen = document.getElementById("trashScreen");
+
+      const taskForm = document.getElementById("taskForm");
+      const taskInput = document.getElementById("taskInput");
+      const taskList = document.getElementById("taskList");
+      const gridBoard = document.getElementById("gridBoard");
+      const trashList = document.getElementById("trashList");
+      const statsEl = document.getElementById("stats");
+
+      const selectionToolbar = document.getElementById("selectionToolbar");
+      const selectedCountText = document.getElementById("selectedCountText");
+      const trashBadge = document.getElementById("trashBadge");
+      const emptyTrashBtn = document.getElementById("emptyTrashBtn");
+
+      const undoToast = document.getElementById("undoToast");
+      const undoDeleteBtn = document.getElementById("undoDeleteBtn");
+      const confirmModal = document.getElementById("confirmModal");
+
+      let tasks = loadArray(STORAGE_KEY);
+      let trash = loadArray(TRASH_KEY);
+      let selectedIds = new Set();
+      let editingId = null;
+      let currentScreen = "list";
+      let lastDeletedId = null;
+      let toastTimer = null;
+
+      function loadArray(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch (e) {}
+      }
+
+      function saveTrash() {
+        try {
+          localStorage.setItem(TRASH_KEY, JSON.stringify(trash));
+        } catch (e) {}
+      }
+
+      function purgeExpiredTrash() {
+        const now = Date.now();
+        const before = trash.length;
+        trash = trash.filter(item => item.deletedAt && (now - new Date(item.deletedAt).getTime()) < TRASH_TTL_MS);
+        if (trash.length !== before) {
+          saveTrash();
+        }
+      }
+
+      function generateId() {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+        return String(Date.now()) + "-" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = String(text);
+        return div.innerHTML;
+      }
+
+      function formatDate(iso) {
+        try {
+          return new Date(iso).toLocaleString("es-MX", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function formatRemaining(deletedAtIso) {
+        const remainingMs = TRASH_TTL_MS - (Date.now() - new Date(deletedAtIso).getTime());
+        if (remainingMs <= 0) return "Expira pronto";
+        const totalMin = Math.ceil(remainingMs / 60000);
+        const hours = Math.floor(totalMin / 60);
+        const mins = totalMin % 60;
+        if (hours > 0) return "Expira en " + hours + "h " + mins + "m";
+        return "Expira en " + mins + "m";
+      }
+
+      function setScreen(name) {
+        currentScreen = name;
+        listScreen.classList.toggle("active", name === "list");
+        gridScreen.classList.toggle("active", name === "grid");
+        trashScreen.classList.toggle("active", name === "trash");
+        purgeExpiredTrash();
+        renderAll();
+      }
+
+      function showUndoToast(taskId) {
+        lastDeletedId = taskId;
+        undoToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          undoToast.classList.remove("show");
+          lastDeletedId = null;
+        }, 4500);
+      }
+
+      function renderTrashBadge() {
+        const count = trash.length;
+        trashBadge.textContent = count > 99 ? "99+" : String(count);
+        trashBadge.classList.toggle("visible", count > 0);
+      }
+
+      function renderList() {
+        const completedCount = tasks.filter(t => t.completed).length;
+        const pendingCount = tasks.length - completedCount;
+        statsEl.textContent = pendingCount + " pendiente" + (pendingCount === 1 ? "" : "s") +
+          " · " + completedCount + " completada" + (completedCount === 1 ? "" : "s");
+
+        if (selectedIds.size > 0) {
+          selectionToolbar.classList.add("visible");
+          selectedCountText.textContent = selectedIds.size + " seleccionada" + (selectedIds.size === 1 ? "" : "s");
+        } else {
+          selectionToolbar.classList.remove("visible");
+        }
+
+        if (tasks.length === 0) {
+          taskList.innerHTML = '<div class="empty-state"><p>No tienes tareas aún. Agrega la primera arriba.</p></div>';
+          return;
+        }
+
+        taskList.innerHTML = tasks.map((task, index) => {
+          const isSelected = selectedIds.has(task.id);
+          const isEditing = editingId === task.id;
+          const safeId = escapeHtml(task.id);
+          const safeText = escapeHtml(task.text);
+
+          if (isEditing) {
+            return `
+              <article class="task-card ${task.completed ? "completed" : ""}" data-id="${safeId}">
+                <div class="edit-box">
+                  <input type="text" class="edit-input" id="editInput-${safeId}" value="${safeText}" autocomplete="off">
+                  <div class="edit-actions">
+                    <button type="button" class="btn btn-primary" data-action="save-edit" data-id="${safeId}">Guardar</button>
+                    <button type="button" class="btn" data-action="cancel-edit">Cancelar</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }
+
+          return `
+            <article class="task-card ${task.completed ? "completed" : ""} ${isSelected ? "selected" : ""}" data-id="${safeId}">
+              <div class="task-top">
+                <div class="task-body" data-action="select" data-id="${safeId}" title="Toca para seleccionar">
+                  <div class="task-badges">
+                    <span class="num-pill">#${index + 1}</span>
+                    <span class="status-label">${task.completed ? "Completada" : "Pendiente"}</span>
+                  </div>
+                  <p class="task-text">${safeText}</p>
+                  <span class="task-meta">${formatDate(task.createdAt)}</span>
+                </div>
+                <div class="reorder-controls">
+                  <button type="button" class="btn-arrow" data-action="move" data-index="${index}" data-dir="-1" aria-label="Subir" ${index === 0 ? "disabled" : ""}>▲</button>
+                  <button type="button" class="btn-arrow" data-action="move" data-index="${index}" data-dir="1" aria-label="Bajar" ${index === tasks.length - 1 ? "disabled" : ""}>▼</button>
+                </div>
+              </div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-select" data-action="select" data-id="${safeId}">${isSelected ? "Seleccionada" : "Seleccionar"}</button>
+                <button type="button" class="btn" data-action="edit" data-id="${safeId}">Editar</button>
+                <button type="button" class="btn btn-complete" data-action="toggle" data-id="${safeId}">${task.completed ? "Reactivar" : "Completar"}</button>
+                <button type="button" class="btn btn-delete" data-action="delete" data-id="${safeId}">Eliminar</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        if (editingId) {
+          const input = document.getElementById("editInput-" + editingId);
+          if (input) {
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+          }
+        }
+      }
+
+      function renderGrid() {
+        let html = "";
+        for (let i = 0; i < 12; i++) {
+          const task = tasks[i];
+          if (task) {
+            const safeId = escapeHtml(task.id);
+            const safeText = escapeHtml(task.text);
+            html += `
+              <article class="grid-cell ${task.completed ? "completed" : ""}" data-action="grid-toggle" data-id="${safeId}" title="Toca para marcar completada o pendiente">
+                <div class="grid-cell-header">
+                  <span class="grid-num-pill">#${i + 1}</span>
+                  <span class="grid-status">${task.completed ? "Completada" : "Pendiente"}</span>
+                </div>
+                <div class="grid-cell-body">
+                  <p class="grid-task-text">${safeText}</p>
+                </div>
+              </article>
+            `;
+          } else {
+            html += `<div class="grid-cell-empty">#${i + 1}</div>`;
+          }
+        }
+        gridBoard.innerHTML = html;
+      }
+
+      function renderTrash() {
+        emptyTrashBtn.disabled = trash.length === 0;
+        if (trash.length === 0) {
+          trashList.innerHTML = '<div class="empty-state"><p>El cesto de basura está vacío.</p></div>';
+          return;
+        }
+
+        trashList.innerHTML = trash.map(item => {
+          const safeId = escapeHtml(item.id);
+          const safeText = escapeHtml(item.text);
+          return `
+            <article class="task-card" data-id="${safeId}">
+              <div>
+                <p class="task-text">${safeText}</p>
+                <span class="task-meta">${formatRemaining(item.deletedAt)}</span>
+              </div>
+              <div class="task-actions">
+                <button type="button" class="btn btn-primary" data-action="restore" data-id="${safeId}">Restablecer</button>
+                <button type="button" class="btn btn-delete" data-action="purge" data-id="${safeId}">Borrar definitivamente</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderTrashBadge();
+        if (currentScreen === "list") renderList();
+        if (currentScreen === "grid") renderGrid();
+        if (currentScreen === "trash") renderTrash();
+      }
+
+      function addTask(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        tasks.unshift({
+          id: generateId(),
+          text: trimmed,
+          completed: false,
+          createdAt: new Date().toISOString()
+        });
+        saveTasks();
+        renderAll();
+      }
+
+      function toggleSelect(id) {
+        if (selectedIds.has(id)) selectedIds.delete(id);
+        else selectedIds.add(id);
+        renderList();
+      }
+
+      function moveTask(index, dir) {
+        const newIndex = index + dir;
+        if (newIndex < 0 || newIndex >= tasks.length) return;
+        const item = tasks.splice(index, 1)[0];
+        tasks.splice(newIndex, 0, item);
+        saveTasks();
+        renderAll();
+      }
+
+      function moveSelected(dir) {
+        if (selectedIds.size === 0) return;
+        if (dir === -1) {
+          for (let i = 1; i < tasks.length; i++) {
+            if (selectedIds.has(tasks[i].id) && !selectedIds.has(tasks[i - 1].id)) {
+              const item = tasks.splice(i, 1)[0];
+              tasks.splice(i - 1, 0, item);
+            }
+          }
+        } else {
+          for (let i = tasks.length - 2; i >= 0; i--) {
+            if (selectedIds.has(tasks[i].id) && !selectedIds.has(tasks[i + 1].id)) {
+              const item = tasks.splice(i, 1)[0];
+              tasks.splice(i + 1, 0, item);
+            }
+          }
+        }
+        saveTasks();
+        renderAll();
+      }
+
+      function toggleTask(id) {
+        tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+        saveTasks();
+        renderAll();
+      }
+
+      function deleteTask(id) {
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        const removed = tasks.splice(idx, 1)[0];
+        selectedIds.delete(id);
+        if (editingId === id) editingId = null;
+
+        trash.unshift({
+          ...removed,
+          originalIndex: idx,
+          deletedAt: new Date().toISOString()
+        });
+        saveTasks();
+        saveTrash();
+        renderAll();
+        showUndoToast(id);
+      }
+
+      function restoreTask(id) {
+        const idx = trash.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        const item = trash.splice(idx, 1)[0];
+        const restored = {
+          id: item.id,
+          text: item.text,
+          completed: Boolean(item.completed),
+          createdAt: item.createdAt || new Date().toISOString()
+        };
+        const targetIdx = typeof item.originalIndex === "number"
+          ? Math.min(Math.max(0, item.originalIndex), tasks.length)
+          : 0;
+        tasks.splice(targetIdx, 0, restored);
+        saveTasks();
+        saveTrash();
+        renderAll();
+      }
+
+      function purgeTask(id) {
+        trash = trash.filter(t => t.id !== id);
+        saveTrash();
+        renderAll();
+      }
+
+      function saveEdit(id) {
+        const input = document.getElementById("editInput-" + id);
+        if (!input) return;
+        const trimmed = input.value.trim();
+        if (!trimmed) return;
+        tasks = tasks.map(t => t.id === id ? { ...t, text: trimmed } : t);
+        editingId = null;
+        saveTasks();
+        renderAll();
+      }
+
+      taskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addTask(taskInput.value);
+        taskInput.value = "";
+        taskInput.focus();
+      });
+
+      document.getElementById("openGridBtn").addEventListener("click", () => setScreen("grid"));
+      document.getElementById("openTrashBtn").addEventListener("click", () => setScreen("trash"));
+      document.getElementById("backFromGridBtn").addEventListener("click", () => setScreen("list"));
+      document.getElementById("backFromTrashBtn").addEventListener("click", () => setScreen("list"));
+
+      document.getElementById("moveSelectedUpBtn").addEventListener("click", () => moveSelected(-1));
+      document.getElementById("moveSelectedDownBtn").addEventListener("click", () => moveSelected(1));
+      document.getElementById("clearSelectionBtn").addEventListener("click", () => {
+        selectedIds.clear();
+        renderList();
+      });
+
+      taskList.addEventListener("click", (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+        if (action === "select") toggleSelect(target.dataset.id);
+        else if (action === "move") moveTask(Number(target.dataset.index), Number(target.dataset.dir));
+        else if (action === "edit") {
+          editingId = target.dataset.id;
+          renderList();
+        } else if (action === "save-edit") saveEdit(target.dataset.id);
+        else if (action === "cancel-edit") {
+          editingId = null;
+          renderList();
+        } else if (action === "toggle") toggleTask(target.dataset.id);
+        else if (action === "delete") deleteTask(target.dataset.id);
+      });
+
+      taskList.addEventListener("keydown", (e) => {
+        if (!editingId) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveEdit(editingId);
+        } else if (e.key === "Escape") {
+          editingId = null;
+          renderList();
+        }
+      });
+
+      gridBoard.addEventListener("click", (e) => {
+        const cell = e.target.closest("[data-action='grid-toggle']");
+        if (!cell) return;
+        toggleTask(cell.dataset.id);
+      });
+
+      trashList.addEventListener("click", (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+        if (action === "restore") restoreTask(target.dataset.id);
+        else if (action === "purge") purgeTask(target.dataset.id);
+      });
+
+      undoDeleteBtn.addEventListener("click", () => {
+        if (lastDeletedId) {
+          restoreTask(lastDeletedId);
+          lastDeletedId = null;
+          undoToast.classList.remove("show");
+          clearTimeout(toastTimer);
+        }
+      });
+
+      emptyTrashBtn.addEventListener("click", () => {
+        if (trash.length > 0) confirmModal.classList.add("open");
+      });
+
+      document.getElementById("cancelEmptyBtn").addEventListener("click", () => {
+        confirmModal.classList.remove("open");
+      });
+
+      document.getElementById("confirmEmptyBtn").addEventListener("click", () => {
+        trash = [];
+        saveTrash();
+        confirmModal.classList.remove("open");
+        renderAll();
+      });
+
+      purgeExpiredTrash();
+      renderAll();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
